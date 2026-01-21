@@ -1,0 +1,47 @@
+{
+  "name": "node-red-contrib-aws-sqs-variable",
+  "version": "1.0.0",
+  "description": "Node-RED nodes for AWS SQS send/receive with flexible credentials",
+  "keywords": [
+    "node-red",
+    "aws",
+    "sqs",
+    "aws-sqs",
+    "queue",
+    "fifo",
+    "message-queue",
+    "messaging"
+  ],
+  "homepage": "https://github.com/lotockii/node-red-contrib-aws-sqs-variable#readme",
+  "bugs": {
+    "url": "https://github.com/lotockii/node-red-contrib-aws-sqs-variable/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lotockii/node-red-contrib-aws-sqs-variable.git"
+  },
+  "license": "MIT",
+  "author": "Andrii Lototskyi",
+  "type": "commonjs",
+  "main": "aws-sqs.js",
+  "directories": {
+    "example": "examples"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sqs": "^3.760.0"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=12.0.0"
+  },
+  "node-red": {
+    "version": ">=2.0.0",
+    "nodes": {
+      "aws-sqs-config": "aws-sqs-config.js",
+      "aws-sqs": "aws-sqs.js"
+    }
+  }
+}

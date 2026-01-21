@@ -1,0 +1,267 @@
+[
+    {
+        "id": "sqs-advanced-flow",
+        "type": "tab",
+        "label": "AWS SQS Advanced Examples",
+        "disabled": false,
+        "info": "Advanced examples showing different configuration types, FIFO usage, and polling."
+    },
+    {
+        "id": "inject-fifo-send",
+        "type": "inject",
+        "z": "sqs-advanced-flow",
+        "name": "FIFO Send",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "messageGroupId",
+                "v": "orders",
+                "vt": "str"
+            },
+            {
+                "p": "messageDeduplicationId",
+                "v": "msg-{{{_msgid}}}",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"orderId\":123,\"status\":\"created\"}",
+        "payloadType": "json",
+        "x": 140,
+        "y": 80,
+        "wires": [
+            [
+                "sqs-fifo-send-node"
+            ]
+        ]
+    },
+    {
+        "id": "sqs-fifo-send-node",
+        "type": "aws-sqs",
+        "z": "sqs-advanced-flow",
+        "name": "FIFO Send",
+        "awsConfig": "sqs-config-env",
+        "operation": "send",
+        "queueUrl": "https://sqs.eu-central-1.amazonaws.com/123456789012/my-queue.fifo",
+        "queueUrlType": "str",
+        "messageBody": "payload",
+        "messageBodyType": "msg",
+        "messageGroupId": "messageGroupId",
+        "messageGroupIdType": "msg",
+        "messageDeduplicationId": "messageDeduplicationId",
+        "messageDeduplicationIdType": "msg",
+        "maxNumberOfMessages": 1,
+        "waitTimeSeconds": 0,
+        "visibilityTimeout": 30,
+        "deleteAfterReceive": true,
+        "parseJsonBody": false,
+        "pollEnabled": false,
+        "pollIntervalSeconds": 30,
+        "x": 380,
+        "y": 80,
+        "wires": [
+            [
+                "debug-fifo-send"
+            ]
+        ]
+    },
+    {
+        "id": "debug-fifo-send",
+        "type": "debug",
+        "z": "sqs-advanced-flow",
+        "name": "FIFO Send Result",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 610,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "inject-poll-start",
+        "type": "inject",
+        "z": "sqs-advanced-flow",
+        "name": "Start Polling",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 140,
+        "y": 160,
+        "wires": [
+            [
+                "sqs-poll-receive-node"
+            ]
+        ]
+    },
+    {
+        "id": "sqs-poll-receive-node",
+        "type": "aws-sqs",
+        "z": "sqs-advanced-flow",
+        "name": "Polling Receive",
+        "awsConfig": "sqs-config-context",
+        "operation": "receive",
+        "queueUrl": "sqs.queueUrl",
+        "queueUrlType": "global",
+        "messageBody": "payload",
+        "messageBodyType": "msg",
+        "messageGroupId": "",
+        "messageGroupIdType": "str",
+        "messageDeduplicationId": "",
+        "messageDeduplicationIdType": "str",
+        "maxNumberOfMessages": 10,
+        "waitTimeSeconds": 20,
+        "visibilityTimeout": 60,
+        "deleteAfterReceive": true,
+        "parseJsonBody": true,
+        "pollEnabled": true,
+        "pollIntervalSeconds": 30,
+        "x": 390,
+        "y": 160,
+        "wires": [
+            [
+                "debug-polling"
+            ]
+        ]
+    },
+    {
+        "id": "debug-polling",
+        "type": "debug",
+        "z": "sqs-advanced-flow",
+        "name": "Polling Receive Result",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 640,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "inject-dynamic-queue",
+        "type": "inject",
+        "z": "sqs-advanced-flow",
+        "name": "Dynamic Queue URL",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "queueUrl",
+                "v": "https://sqs.eu-central-1.amazonaws.com/123456789012/another-queue",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"message\":\"dynamic queue\"}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 240,
+        "wires": [
+            [
+                "sqs-dynamic-send-node"
+            ]
+        ]
+    },
+    {
+        "id": "sqs-dynamic-send-node",
+        "type": "aws-sqs",
+        "z": "sqs-advanced-flow",
+        "name": "Dynamic Queue Send",
+        "awsConfig": "sqs-config-iam",
+        "operation": "send",
+        "queueUrl": "queueUrl",
+        "queueUrlType": "msg",
+        "messageBody": "payload",
+        "messageBodyType": "msg",
+        "messageGroupId": "",
+        "messageGroupIdType": "str",
+        "messageDeduplicationId": "",
+        "messageDeduplicationIdType": "str",
+        "maxNumberOfMessages": 1,
+        "waitTimeSeconds": 0,
+        "visibilityTimeout": 30,
+        "deleteAfterReceive": true,
+        "parseJsonBody": false,
+        "pollEnabled": false,
+        "pollIntervalSeconds": 30,
+        "x": 390,
+        "y": 240,
+        "wires": [
+            [
+                "debug-dynamic-send"
+            ]
+        ]
+    },
+    {
+        "id": "debug-dynamic-send",
+        "type": "debug",
+        "z": "sqs-advanced-flow",
+        "name": "Dynamic Send Result",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 610,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "sqs-config-env",
+        "type": "aws-sqs-config",
+        "name": "Environment Config",
+        "region": "eu-central-1",
+        "useIAMRole": false,
+        "accessKeyIdType": "env",
+        "accessKeyIdContext": "AWS_ACCESS_KEY_ID",
+        "secretAccessKeyType": "env",
+        "secretAccessKeyContext": "AWS_SECRET_ACCESS_KEY"
+    },
+    {
+        "id": "sqs-config-context",
+        "type": "aws-sqs-config",
+        "name": "Context Config",
+        "region": "eu-central-1",
+        "useIAMRole": false,
+        "accessKeyIdType": "global",
+        "accessKeyIdContext": "aws.accessKeyId",
+        "secretAccessKeyType": "global",
+        "secretAccessKeyContext": "aws.secretAccessKey"
+    },
+    {
+        "id": "sqs-config-iam",
+        "type": "aws-sqs-config",
+        "name": "IAM Role Config",
+        "region": "eu-central-1",
+        "useIAMRole": true,
+        "accessKeyIdType": "str",
+        "accessKeyIdContext": "",
+        "secretAccessKeyType": "str",
+        "secretAccessKeyContext": ""
+    }
+]

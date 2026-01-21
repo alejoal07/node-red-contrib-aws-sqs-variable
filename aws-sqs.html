@@ -1,0 +1,253 @@
+<script type="text/javascript">
+    RED.nodes.registerType("aws-sqs", {
+        category: "AWS",
+        color: "#b2e2b2",
+        defaults: {
+            name: { value: "" },
+            awsConfig: { value: "", type: "aws-sqs-config", required: true },
+            operation: { value: "send", required: true },
+            queueUrl: { value: "" },
+            queueUrlType: { value: "str" },
+            messageBody: { value: "payload" },
+            messageBodyType: { value: "msg" },
+            messageGroupId: { value: "" },
+            messageGroupIdType: { value: "str" },
+            messageDeduplicationId: { value: "" },
+            messageDeduplicationIdType: { value: "str" },
+            maxNumberOfMessages: { value: 1 },
+            waitTimeSeconds: { value: 0 },
+            visibilityTimeout: { value: 30 },
+            deleteAfterReceive: { value: true },
+            parseJsonBody: { value: false },
+            pollEnabled: { value: false },
+            pollIntervalSeconds: { value: 30 }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: "font-awesome/fa-exchange",
+        label: function() {
+            return this.name || "AWS SQS (" + this.operation + ")";
+        },
+        oneditprepare: function() {
+            // Initialize typedInput for Queue URL
+            $("#node-input-queueUrl").typedInput({
+                default: 'str',
+                types: ['str', 'msg', 'flow', 'global', 'env'],
+                typeField: "#node-input-queueUrlType"
+            });
+            $("#node-input-queueUrl").typedInput('type', this.queueUrlType || 'str');
+            $("#node-input-queueUrl").typedInput('value', this.queueUrl || '');
+
+            // Initialize typedInput for Message Body
+            $("#node-input-messageBody").typedInput({
+                default: 'msg',
+                types: ['msg', 'str', 'flow', 'global', 'env'],
+                typeField: "#node-input-messageBodyType"
+            });
+            $("#node-input-messageBody").typedInput('type', this.messageBodyType || 'msg');
+            $("#node-input-messageBody").typedInput('value', this.messageBody || 'payload');
+
+            // Initialize typedInput for Message Group ID (FIFO)
+            $("#node-input-messageGroupId").typedInput({
+                default: 'str',
+                types: ['str', 'msg', 'flow', 'global', 'env'],
+                typeField: "#node-input-messageGroupIdType"
+            });
+            $("#node-input-messageGroupId").typedInput('type', this.messageGroupIdType || 'str');
+            $("#node-input-messageGroupId").typedInput('value', this.messageGroupId || '');
+
+            // Initialize typedInput for Message Deduplication ID (FIFO)
+            $("#node-input-messageDeduplicationId").typedInput({
+                default: 'str',
+                types: ['str', 'msg', 'flow', 'global', 'env'],
+                typeField: "#node-input-messageDeduplicationIdType"
+            });
+            $("#node-input-messageDeduplicationId").typedInput('type', this.messageDeduplicationIdType || 'str');
+            $("#node-input-messageDeduplicationId").typedInput('value', this.messageDeduplicationId || '');
+
+            // Initialize tooltips
+            $('.node-input').tooltip({
+                delay: { show: 500, hide: 100 },
+                trigger: 'hover'
+            });
+
+            var updateOperationFields = function() {
+                var operation = $("#node-input-operation").val();
+                if (operation === "send") {
+                    $("#sendFields").show();
+                    $("#receiveFields").hide();
+                } else {
+                    $("#sendFields").hide();
+                    $("#receiveFields").show();
+                }
+            };
+
+            $("#node-input-operation").on("change", updateOperationFields);
+            updateOperationFields();
+        },
+        oneditsave: function() {
+            this.queueUrlType = $("#node-input-queueUrlType").val();
+            this.queueUrl = $("#node-input-queueUrl").typedInput('value');
+            this.messageBodyType = $("#node-input-messageBodyType").val();
+            this.messageBody = $("#node-input-messageBody").typedInput('value');
+            this.messageGroupIdType = $("#node-input-messageGroupIdType").val();
+            this.messageGroupId = $("#node-input-messageGroupId").typedInput('value');
+            this.messageDeduplicationIdType = $("#node-input-messageDeduplicationIdType").val();
+            this.messageDeduplicationId = $("#node-input-messageDeduplicationId").typedInput('value');
+        }
+    });
+</script>
+
+<script type="text/x-red" data-template-name="aws-sqs">
+    <div class="form-row">
+        <label for="node-input-name">
+            <i class="fa fa-tag"></i> Name
+        </label>
+        <input type="text" id="node-input-name" placeholder="AWS SQS" style="width: 70%;">
+    </div>
+    <div class="form-row">
+        <label for="node-input-awsConfig">
+            <i class="fa fa-cog"></i> AWS Config
+        </label>
+        <input type="text" id="node-input-awsConfig" style="width: 70%;">
+    </div>
+    <div class="form-row">
+        <label for="node-input-operation">
+            <i class="fa fa-exchange"></i> Operation
+        </label>
+        <select id="node-input-operation" style="width: 70%;">
+            <option value="send">Send Message</option>
+            <option value="receive">Receive Messages</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-queueUrl">
+            <i class="fa fa-link"></i> Queue URL
+        </label>
+        <input type="text" id="node-input-queueUrl" style="width: 70%;">
+        <input type="hidden" id="node-input-queueUrlType">
+    </div>
+
+    <div id="sendFields">
+        <div class="form-row">
+            <label for="node-input-messageBody">
+                <i class="fa fa-envelope"></i> Message Body
+            </label>
+            <input type="text" id="node-input-messageBody" style="width: 70%;">
+            <input type="hidden" id="node-input-messageBodyType">
+        </div>
+        <div class="form-row">
+            <label for="node-input-messageGroupId">
+                <i class="fa fa-object-group"></i> Message Group ID
+            </label>
+            <input type="text" id="node-input-messageGroupId" style="width: 70%;">
+            <input type="hidden" id="node-input-messageGroupIdType">
+        </div>
+        <div class="form-row">
+            <label for="node-input-messageDeduplicationId">
+                <i class="fa fa-clone"></i> Deduplication ID
+            </label>
+            <input type="text" id="node-input-messageDeduplicationId" style="width: 70%;">
+            <input type="hidden" id="node-input-messageDeduplicationIdType">
+        </div>
+    </div>
+
+    <div id="receiveFields" style="display: none;">
+        <div class="form-row">
+            <label for="node-input-pollEnabled">
+                <i class="fa fa-refresh"></i> Polling
+            </label>
+            <input type="checkbox" id="node-input-pollEnabled" style="display: inline-block; width: auto; vertical-align: middle;">
+            <span style="margin-left: 5px; vertical-align: middle;">Enable regular polling</span>
+        </div>
+        <div class="form-row">
+            <label for="node-input-pollIntervalSeconds">
+                <i class="fa fa-clock-o"></i> Poll Interval (s)
+            </label>
+            <input type="number" id="node-input-pollIntervalSeconds" min="1" max="86400" style="width: 70%;">
+        </div>
+        <div class="form-row">
+            <label for="node-input-maxNumberOfMessages">
+                <i class="fa fa-list"></i> Max Messages
+            </label>
+            <input type="number" id="node-input-maxNumberOfMessages" min="1" max="10" style="width: 70%;">
+        </div>
+        <div class="form-row">
+            <label for="node-input-waitTimeSeconds">
+                <i class="fa fa-clock-o"></i> Wait Time (s)
+            </label>
+            <input type="number" id="node-input-waitTimeSeconds" min="0" max="20" style="width: 70%;">
+        </div>
+        <div class="form-row">
+            <label for="node-input-visibilityTimeout">
+                <i class="fa fa-eye-slash"></i> Visibility Timeout (s)
+            </label>
+            <input type="number" id="node-input-visibilityTimeout" min="0" max="43200" style="width: 70%;">
+        </div>
+        <div class="form-row">
+            <label for="node-input-deleteAfterReceive">
+                <i class="fa fa-trash"></i> Delete After Receive
+            </label>
+            <input type="checkbox" id="node-input-deleteAfterReceive" style="display: inline-block; width: auto; vertical-align: middle;">
+            <span style="margin-left: 5px; vertical-align: middle;">Delete messages from queue after read</span>
+        </div>
+        <div class="form-row">
+            <label for="node-input-parseJsonBody">
+                <i class="fa fa-code"></i> Parse JSON Body
+            </label>
+            <input type="checkbox" id="node-input-parseJsonBody" style="display: inline-block; width: auto; vertical-align: middle;">
+            <span style="margin-left: 5px; vertical-align: middle;">Parse message body as JSON when possible</span>
+        </div>
+    </div>
+</script>
+
+<script type="text/x-red" data-help-name="aws-sqs">
+    <p>A Node-RED node for AWS SQS operations.</p>
+    
+    <h3>Configuration</h3>
+    <p>Select or create an AWS SQS configuration that contains your AWS credentials and region settings.</p>
+    
+    <h3>Queue URL Input</h3>
+    <p>The Queue URL field supports multiple input types:</p>
+    <ul>
+        <li><b>String</b>: Direct Queue URL</li>
+        <li><b>Message</b>: Retrieved from message property (e.g., <code>payload.queueUrl</code>)</li>
+        <li><b>Flow Context</b>: Retrieved from flow context</li>
+        <li><b>Global Context</b>: Retrieved from global context</li>
+        <li><b>Environment Variable</b>: Retrieved from environment variable</li>
+    </ul>
+    
+    <h3>Operations</h3>
+    <ul>
+        <li><b>Send Message</b>: Sends a message to the queue</li>
+        <li><b>Receive Messages</b>: Receives messages from the queue</li>
+    </ul>
+    
+    <h3>FIFO Notes</h3>
+    <ul>
+        <li>For FIFO queues, <b>Message Group ID</b> is required</li>
+        <li>Deduplication ID is optional if content-based deduplication is enabled</li>
+    </ul>
+    
+    <h3>Output</h3>
+    <p>Send operation returns message metadata. Receive operation returns array of messages in <code>msg.payload</code>.</p>
+</script>
+
+<style>
+    .help-text {
+        font-size: 0.8em;
+        color: #666;
+        margin-top: 4px;
+    }
+    .error-text {
+        color: #d00;
+        font-size: 0.8em;
+        margin-top: 4px;
+    }
+    .input-error {
+        border-color: #d00 !important;
+    }
+    .form-row {
+        margin-bottom: 10px;
+    }
+</style>

@@ -1,0 +1,160 @@
+[
+    {
+        "id": "sqs-basic-flow",
+        "type": "tab",
+        "label": "AWS SQS Basic Example",
+        "disabled": false,
+        "info": "Basic example showing how to send and receive messages with AWS SQS."
+    },
+    {
+        "id": "inject-send-basic",
+        "type": "inject",
+        "z": "sqs-basic-flow",
+        "name": "Send Message",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"message\":\"Hello from Node-RED\"}",
+        "payloadType": "json",
+        "x": 140,
+        "y": 120,
+        "wires": [
+            [
+                "sqs-send-node"
+            ]
+        ]
+    },
+    {
+        "id": "sqs-send-node",
+        "type": "aws-sqs",
+        "z": "sqs-basic-flow",
+        "name": "Send to Queue",
+        "awsConfig": "sqs-config-basic",
+        "operation": "send",
+        "queueUrl": "https://sqs.eu-central-1.amazonaws.com/123456789012/my-queue",
+        "queueUrlType": "str",
+        "messageBody": "payload",
+        "messageBodyType": "msg",
+        "messageGroupId": "",
+        "messageGroupIdType": "str",
+        "messageDeduplicationId": "",
+        "messageDeduplicationIdType": "str",
+        "maxNumberOfMessages": 1,
+        "waitTimeSeconds": 0,
+        "visibilityTimeout": 30,
+        "deleteAfterReceive": true,
+        "parseJsonBody": false,
+        "pollEnabled": false,
+        "pollIntervalSeconds": 30,
+        "x": 380,
+        "y": 120,
+        "wires": [
+            [
+                "debug-send-basic"
+            ]
+        ]
+    },
+    {
+        "id": "debug-send-basic",
+        "type": "debug",
+        "z": "sqs-basic-flow",
+        "name": "Send Result",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 610,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "inject-receive-basic",
+        "type": "inject",
+        "z": "sqs-basic-flow",
+        "name": "Receive Once",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 140,
+        "y": 200,
+        "wires": [
+            [
+                "sqs-receive-node"
+            ]
+        ]
+    },
+    {
+        "id": "sqs-receive-node",
+        "type": "aws-sqs",
+        "z": "sqs-basic-flow",
+        "name": "Receive from Queue",
+        "awsConfig": "sqs-config-basic",
+        "operation": "receive",
+        "queueUrl": "https://sqs.eu-central-1.amazonaws.com/123456789012/my-queue",
+        "queueUrlType": "str",
+        "messageBody": "payload",
+        "messageBodyType": "msg",
+        "messageGroupId": "",
+        "messageGroupIdType": "str",
+        "messageDeduplicationId": "",
+        "messageDeduplicationIdType": "str",
+        "maxNumberOfMessages": 5,
+        "waitTimeSeconds": 10,
+        "visibilityTimeout": 30,
+        "deleteAfterReceive": true,
+        "parseJsonBody": true,
+        "pollEnabled": false,
+        "pollIntervalSeconds": 30,
+        "x": 390,
+        "y": 200,
+        "wires": [
+            [
+                "debug-receive-basic"
+            ]
+        ]
+    },
+    {
+        "id": "debug-receive-basic",
+        "type": "debug",
+        "z": "sqs-basic-flow",
+        "name": "Receive Result",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 620,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "sqs-config-basic",
+        "type": "aws-sqs-config",
+        "name": "AWS SQS Config",
+        "region": "eu-central-1",
+        "useIAMRole": false,
+        "accessKeyIdType": "env",
+        "accessKeyIdContext": "AWS_ACCESS_KEY_ID",
+        "secretAccessKeyType": "env",
+        "secretAccessKeyContext": "AWS_SECRET_ACCESS_KEY"
+    }
+]
