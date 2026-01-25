@@ -1,6 +1,6 @@
 {
   "name": "node-red-contrib-aws-sqs-variable",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Node-RED nodes for AWS SQS send/receive with flexible credentials",
   "keywords": [
     "node-red",
@@ -31,7 +31,7 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
-    "@aws-sdk/client-sqs": "^3.760.0"
+    "@aws-sdk/client-sqs": "^3.922.0"
   },
   "devDependencies": {},
   "engines": {

@@ -256,7 +256,16 @@ module.exports = function(RED) {
         },
         defaults: {
             name: { value: "" },
-            region: { value: "eu-central-1", required: true },
+            region: {
+                value: "eu-central-1",
+                required: false,
+                validate: function(v) {
+                    if (this.regionType === "str") {
+                        return (v || "").trim().length > 0;
+                    }
+                    return true;
+                }
+            },
             regionType: { value: "str" },
             regionContext: { value: "" },
             useIAMRole: { value: false, required: true },
