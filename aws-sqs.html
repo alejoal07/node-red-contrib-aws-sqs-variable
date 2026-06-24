@@ -72,14 +72,28 @@
             });
 
             var updateOperationFields = function() {
+
                 var operation = $("#node-input-operation").val();
+
                 if (operation === "send") {
+
                     $("#sendFields").show();
                     $("#receiveFields").hide();
-                } else {
+
+                }
+                else if (operation === "receive") {
+
                     $("#sendFields").hide();
                     $("#receiveFields").show();
+
                 }
+                else if (operation === "delete") {
+
+                    $("#sendFields").hide();
+                    $("#receiveFields").hide();
+
+                }
+
             };
 
             $("#node-input-operation").on("change", updateOperationFields);
@@ -118,6 +132,7 @@
         <select id="node-input-operation" style="width: 70%;">
             <option value="send">Send Message</option>
             <option value="receive">Receive Messages</option>
+            <option value="delete">Delete Message</option>
         </select>
     </div>
     <div class="form-row">
@@ -219,9 +234,40 @@
     
     <h3>Operations</h3>
     <ul>
-        <li><b>Send Message</b>: Sends a message to the queue</li>
-        <li><b>Receive Messages</b>: Receives messages from the queue</li>
+        <li>
+            <b>Send Message</b>:
+            Sends a message to the queue.
+        </li>
+        <li>
+            <b>Receive Messages</b>:
+            Receives up to the configured number of messages from the queue.
+            Messages are returned as an array in
+            <code>msg.payload</code>.
+        </li>
+        <li>
+            <b>Delete Message</b>:
+            Deletes a previously received message using its
+            <code>ReceiptHandle</code>.
+        </li>
     </ul>
+
+    <h3>Delete Operation</h3>
+    <p>
+    The Delete Message operation expects a single SQS message in
+    <code>msg.payload</code>, containing a valid
+    <code>ReceiptHandle</code>.
+    </p>
+    <p>
+    Since the Receive Messages operation returns an array of messages,
+    the payload should typically be split into individual messages
+    before being processed and deleted.
+    </p>
+
+    <p><b>Typical FIFO workflow:</b></p>
+
+    <pre>
+    Receive → Split → Process → Delete
+    </pre>
     
     <h3>FIFO Notes</h3>
     <ul>
@@ -230,7 +276,15 @@
     </ul>
     
     <h3>Output</h3>
-    <p>Send operation returns message metadata. Receive operation returns array of messages in <code>msg.payload</code>.</p>
+    <p><b>Send Message</b></p>
+    <p>Returns the AWS SQS response metadata, including the Message ID.</p>
+    <p><b>Receive Messages</b></p>
+    <p>Returns an array of messages in <code>msg.payload</code>.</p>
+    <p><b>Delete Message</b></p>
+    <p>Pass through operation. The incoming message is forwarded after the
+    message has been successfully deleted from SQS.</p>
+
+
 </script>
 
 <style>

@@ -167,6 +167,44 @@ module.exports = function(RED) {
                     return;
                 }
 
+                // Delete message
+                if (node.operation === "delete") {
+
+                    const receiptHandle = msg.payload?.ReceiptHandle;
+
+                    if (!receiptHandle) {
+                        throw new Error(
+                            "Delete operation requires msg.payload.ReceiptHandle"
+                        );
+                    }
+
+                    node.status({
+                        fill: "blue",
+                        shape: "dot",
+                        text: "Deleting message..."
+                    });
+
+                    await client.send(
+                        new DeleteMessageCommand({
+
+                            QueueUrl: queueUrl,
+
+                            ReceiptHandle: receiptHandle
+
+                        })
+                    );
+
+                    node.status({
+                        fill: "green",
+                        shape: "dot",
+                        text: "Message deleted"
+                    });
+
+                    send(msg);
+                    done();
+                    return;
+                }
+
                 // Receive messages
                 if (fromPolling) {
                     node.status({ fill: "blue", shape: "dot", text: "Polling..." });
